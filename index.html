@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Event Announcement System</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <h1 style="text-align: center;">-- Upcoming Events --</h1>
+
+  <!-- Subscription Form -->
+  <h2>Subscribe to Event Updates</h2>
+  <form id="subscribeForm">
+    <input type="email" id="email" placeholder="Enter your email" required />
+    <button type="submit">Subscribe</button>
+  </form>
+
+  <!-- Event Creation Form -->
+  <h2>Create New Event</h2>
+  <form id="eventForm">
+    <input type="text" id="title" placeholder="Event Title" required />
+    <input type="date" id="date" required />
+    <input type="text" id="location" placeholder="Location" required />
+    <button type="submit">Create Event</button>
+  </form>
+
+  <!-- Events List -->
+  <h2>Event List</h2>
+  <ul id="eventList"></ul>
+
+  <script>
+    // Update these with your deployed API URLs
+    const subscribeEndpoint = 'https://pt919y0u7g.execute-api.ap-south-1.amazonaws.com/subscribe';
+    const createEventEndpoint = 'https://pt919y0u7g.execute-api.ap-south-1.amazonaws.com/create-event';
+    const eventsJsonUrl = 'http://event-announcement-system-frontend-bucket.s3-website.ap-south-1.amazonaws.com/events.json';
+
+    document.getElementById('subscribeForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const email = document.getElementById('email').value;
+      const res = await fetch(subscribeEndpoint, {
+        method: 'POST',
+        body: JSON.stringify({ email }),
+      });
+      alert('Check your email to confirm subscription.');
+    });
+
+    document.getElementById('eventForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const title = document.getElementById('title').value;
+      const date = document.getElementById('date').value;
+      const location = document.getElementById('location').value;
+      await fetch(createEventEndpoint, {
+        method: 'POST',
+        body: JSON.stringify({ title, date, location }),
+      });
+      alert('Event created and notifications sent!');
+      loadEvents(); // Refresh events
+    });
+
+    async function loadEvents() {
+      const res = await fetch(eventsJsonUrl);
+      const events = await res.json();
+      const list = document.getElementById('eventList');
+      list.innerHTML = '';
+      events.forEach(e => {
+        const item = document.createElement('li');
+        item.textContent = `${e.title} - ${e.date} - ${e.location}`;
+        list.appendChild(item);
+      });
+    }
+
+    loadEvents(); // Load on page load
+  </script>
+</body>
+</html>
